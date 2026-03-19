@@ -64,8 +64,11 @@ def try_pack(words, width, height, attempt_num):
     placed = []
     failed = []
 
+    # Shuffle within length groups — shortest first to maximise word count,
+    # randomised within each group for variety across attempts.
     shuffled = words[:]
     random.shuffle(shuffled)
+    shuffled.sort(key=len)
 
     for word in shuffled:
         valid = []
@@ -81,6 +84,8 @@ def try_pack(words, width, height, attempt_num):
             failed.append(word)
             continue
 
+        # Prefer intersections first, then among equal-intersection placements
+        # prefer those that leave more space (closer to edges / already-dense areas).
         max_score = max(s for s, *_ in valid)
         best = [v for v in valid if v[0] == max_score]
         _, r, c, direction = random.choice(best)
@@ -266,8 +271,15 @@ def main():
     grid_text = '\n'.join(grid_lines)
 
     # Summary — always goes to the terminal
-    summary_lines = [f"Packed {len(placed)}/{len(raw)} words "
-                     f"({len(placed)}/{len(words)} that fit in the grid)."]
+    total_cells = args.width * args.height
+    avg_len = sum(len(w) for w in words) / len(words) if words else 0
+    theoretical_max = int(total_cells / avg_len) if avg_len else 0
+    summary_lines = [
+        f"Packed {len(placed)}/{len(raw)} words "
+        f"({len(placed)}/{len(words)} that fit in the grid).",
+        f"Grid capacity: {total_cells} cells, avg word length: {avg_len:.1f} chars, "
+        f"theoretical max ~{theoretical_max} words (without intersections).",
+    ]
     if placed:
         summary_lines.append("Placed: " + ', '.join(placed))
     if skipped:
