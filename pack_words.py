@@ -253,9 +253,9 @@ def main():
         log.warning('Skipping %d words that exceed grid dimensions: %s',
                     len(skipped), ', '.join(skipped))
 
-    words.sort(key=len, reverse=True)
+    random.shuffle(words)
     log.info('Words to place: %d  (longest: %d chars, shortest: %d chars)',
-             len(words), len(words[0]) if words else 0, len(words[-1]) if words else 0)
+             len(words), max(len(w) for w in words) if words else 0, min(len(w) for w in words) if words else 0)
 
     grid, placed = pack_words(words, args.width, args.height, args.attempts)
 
